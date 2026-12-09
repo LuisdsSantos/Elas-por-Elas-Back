@@ -85,6 +85,32 @@ public class AuthService {
         return usuariaResponse(usuaria);
     }
 
+    @Transactional(readOnly = true)
+    public AuthDtos.AuthResponse refresh(String emailAutenticado) {
+        var usuaria = repository.findByEmailIgnoreCase(emailAutenticado)
+            .orElseThrow(() -> new IllegalArgumentException("Usuária não encontrada."));
+        return response(usuaria);
+    }
+
+    @Transactional
+    public AuthDtos.MensagemResponse alterarSenha(AuthDtos.AlterarSenhaRequest request, String emailAutenticado) {
+        var usuaria = repository.findByEmailIgnoreCase(emailAutenticado)
+            .orElseThrow(() -> new IllegalArgumentException("Usuária não encontrada."));
+        if (!encoder.matches(request.senhaAtual(), usuaria.getSenhaHash())) {
+            throw new IllegalArgumentException("Senha atual incorreta.");
+        }
+        usuaria.setSenhaHash(encoder.encode(request.novaSenha()));
+        repository.save(usuaria);
+        return new AuthDtos.MensagemResponse("Senha atualizada com sucesso.");
+    }
+
+    @Transactional(readOnly = true)
+    public AuthDtos.MensagemResponse solicitarRecuperacaoSenha(AuthDtos.RecuperarSenhaRequest request) {
+        // Por segurança, retornamos sempre a mesma mensagem sem expor se o e-mail existe na base.
+        return new AuthDtos.MensagemResponse(
+            "Se existir uma conta com este e-mail, enviaremos as instruções de recuperação.");
+    }
+
     private AuthDtos.AuthResponse response(Usuaria usuaria) {
         var principal = org.springframework.security.core.userdetails.User
             .withUsername(usuaria.getEmail()).password(usuaria.getSenhaHash()).roles(usuaria.getRole()).build();

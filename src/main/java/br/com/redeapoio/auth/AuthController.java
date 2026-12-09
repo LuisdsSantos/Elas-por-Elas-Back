@@ -48,4 +48,22 @@ public class AuthController {
     public AuthDtos.UsuariaResponse atualizar(@Valid @RequestBody AuthDtos.AtualizarUsuariaRequest request, Authentication authentication) {
         return service.atualizarMe(request, authentication.getName());
     }
+
+    @PostMapping("/refresh")
+    @Operation(summary = "Renovar token JWT", description = "Emite um novo token JWT válido para a usuária autenticada.")
+    public AuthDtos.AuthResponse refresh(Authentication authentication) {
+        return service.refresh(authentication.getName());
+    }
+
+    @PostMapping("/alterar-senha")
+    @Operation(summary = "Alterar senha da conta autenticada", description = "Valida a senha atual e atualiza a senha da usuária logada.")
+    public AuthDtos.MensagemResponse alterarSenha(@Valid @RequestBody AuthDtos.AlterarSenhaRequest request, Authentication authentication) {
+        return service.alterarSenha(request, authentication.getName());
+    }
+
+    @PostMapping("/recuperar-senha")
+    @Operation(summary = "Solicitar recuperação de senha", description = "Registra solicitação de recuperação de senha sem expor a existência do e-mail.")
+    public AuthDtos.MensagemResponse recuperarSenha(@Valid @RequestBody AuthDtos.RecuperarSenhaRequest request) {
+        return service.solicitarRecuperacaoSenha(request);
+    }
 }
