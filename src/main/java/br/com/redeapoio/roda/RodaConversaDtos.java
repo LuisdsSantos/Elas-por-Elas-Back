@@ -18,6 +18,7 @@ public final class RodaConversaDtos {
         String texto,
         int apoios,
         String sinalRisco,
+        boolean riscoAcompanhado,
         Instant criadoEm
     ) {}
 

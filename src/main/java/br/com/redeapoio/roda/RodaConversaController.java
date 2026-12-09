@@ -79,6 +79,14 @@ public class RodaConversaController {
         service.marcarRiscoAcompanhado(mensagemId);
     }
 
+    @DeleteMapping("/moderacao/mensagens/{mensagemId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAnyRole('VOLUNTARIA', 'ADMIN')")
+    @Operation(summary = "Remover mensagem diretamente na roda", description = "Remove uma mensagem ativa diretamente durante a moderação ao vivo.")
+    public void removerMensagem(@PathVariable UUID mensagemId) {
+        service.removerMensagemModeracao(mensagemId);
+    }
+
     @PostMapping("/{slug}/moderacao/responder")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAnyRole('VOLUNTARIA', 'ADMIN')")

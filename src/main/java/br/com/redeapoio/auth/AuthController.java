@@ -2,6 +2,7 @@ package br.com.redeapoio.auth;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -62,8 +63,17 @@ public class AuthController {
     }
 
     @PostMapping("/recuperar-senha")
-    @Operation(summary = "Solicitar recuperação de senha", description = "Registra solicitação de recuperação de senha sem expor a existência do e-mail.")
-    public AuthDtos.MensagemResponse recuperarSenha(@Valid @RequestBody AuthDtos.RecuperarSenhaRequest request) {
-        return service.solicitarRecuperacaoSenha(request);
+    @Operation(summary = "Solicitar recuperação de senha", description = "Gera token de uso único com expiração, envia link por e-mail e devolve resposta genérica com limite de tentativas.")
+    public AuthDtos.MensagemResponse recuperarSenha(
+        @Valid @RequestBody AuthDtos.RecuperarSenhaRequest request,
+        HttpServletRequest httpRequest
+    ) {
+        return service.solicitarRecuperacaoSenha(request, httpRequest.getRemoteAddr());
+    }
+
+    @PostMapping("/redefinir-senha")
+    @Operation(summary = "Redefinir senha com token de uso único", description = "Valida o token recebido por e-mail, atualiza a senha e invalida o token imediatamente.")
+    public AuthDtos.MensagemResponse redefinirSenha(@Valid @RequestBody AuthDtos.RedefinirSenhaRequest request) {
+        return service.redefinirSenha(request);
     }
 }

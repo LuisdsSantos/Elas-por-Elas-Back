@@ -35,5 +35,9 @@ public final class AuthDtos {
         @NotBlank @Size(min = 8, max = 72) String novaSenha
     ) {}
     public record RecuperarSenhaRequest(@NotBlank @Email @Size(max = 255) String email) {}
+    public record RedefinirSenhaRequest(
+        @NotBlank @Size(min = 16, max = 256) String token,
+        @NotBlank @Size(min = 8, max = 72) String novaSenha
+    ) {}
     public record MensagemResponse(String mensagem) {}
 }

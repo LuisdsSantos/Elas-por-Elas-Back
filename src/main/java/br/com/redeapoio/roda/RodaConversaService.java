@@ -184,6 +184,14 @@ public class RodaConversaService {
     }
 
     @Transactional
+    public void removerMensagemModeracao(UUID mensagemId) {
+        RodaMensagem msg = mensagens.findById(mensagemId)
+            .orElseThrow(() -> new ResourceNotFoundException("Mensagem não encontrada."));
+        msg.marcarRemovida();
+        mensagens.save(msg);
+    }
+
+    @Transactional
     public RodaConversaDtos.MensagemResponse responderComoModeracao(String slug, RodaConversaDtos.RespostaModeracaoRequest request) {
         validarSlug(slug);
         RodaMensagem msg = mensagens.save(new RodaMensagem(slug, "Moderação", true, request.texto().trim(), null));
@@ -228,6 +236,7 @@ public class RodaConversaService {
             m.getTexto(),
             m.getApoios(),
             m.getSinalRisco(),
+            m.isRiscoAcompanhado(),
             m.getCriadoEm()
         );
     }
